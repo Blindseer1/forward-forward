@@ -1,0 +1,38 @@
+{
+  "task": "text_classification",
+  "dataset": "CLEAR",
+  "label_names": [
+    "Lit",
+    "Info"
+  ],
+  "results": [
+    {
+      "model": "knn",
+      "accuracy": 0.9121693121693122,
+      "seconds": 0.23571467399597168,
+      "k": 7
+    },
+    {
+      "model": "backprop_nn",
+      "accuracy": 0.9100528955459595,
+      "seconds": 4.193894624710083,
+      "epochs": 12
+    },
+    {
+      "model": "forward_forward_overlay",
+      "accuracy": 0.5121693015098572,
+      "seconds": 3.4949300289154053,
+      "layer_epochs": 40,
+      "train_subset": 3779,
+      "source": "adapted from mpezeshki/pytorch_forward_forward"
+    },
+    {
+      "model": "forward_forward_competitive",
+      "accuracy": 0.9312169551849365,
+      "seconds": 3.176903486251831,
+      "epochs_per_layer": 20,
+      "units_per_class": 64,
+      "note": "softmax CE over per-class goodness; no negative data"
+    }
+  ]
+}

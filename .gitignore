@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.pt
+*.pth
+.DS_Store
+third_party/pytorch_forward_forward/data/
+third_party/CLEAR-Corpus/
+third_party/forward-forward/
+*.xlsx

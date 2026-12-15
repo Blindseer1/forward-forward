@@ -1,0 +1,32 @@
+{
+  "task": "next_char",
+  "dataset": "CLEAR Excerpts",
+  "context_size": 32,
+  "n_classes": 113,
+  "results": [
+    {
+      "model": "knn",
+      "accuracy": 0.13463166807790009,
+      "seconds": 0.1462099552154541,
+      "k": 5,
+      "train_subset": 15000,
+      "eval_subset": 4724
+    },
+    {
+      "model": "backprop_nn",
+      "accuracy": 0.3522438704967499,
+      "seconds": 13.830020666122437,
+      "epochs": 8
+    },
+    {
+      "model": "forward_forward_competitive",
+      "accuracy": 0.17464013397693634,
+      "seconds": 57.77527618408203,
+      "epochs_per_layer": 10,
+      "units_per_class": 16,
+      "train_subset": 40000,
+      "n_classes": 113,
+      "note": "softmax CE over per-class goodness on scaled char windows"
+    }
+  ]
+}
