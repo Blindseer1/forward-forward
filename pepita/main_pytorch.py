@@ -18,6 +18,11 @@ Modified for a multi-dataset comparison. Changes from the original:
      from the previous run when n_runs > 1).
   8. models_deepFC import is optional.
   9. is_pool is forced on for NetConv (its fc layer expects pooled features).
+ 10. After each run the LAST-epoch test accuracy, balanced accuracy and macro-F1 plus
+     seconds per epoch are saved to results/<pepita|backprop>_<dataset>_seed<k>.csv
+     (see eval_utils.py), and the test predictions to <savepath>/test_predictions_run<r>.npy.
+ 11. For ERIN the logged loss is now the NLL of the softmax outputs (it used to apply
+     CrossEntropyLoss on top of a softmax). Logging only; the updates are unchanged.
 Behaviour of the learning rules themselves is unchanged.
 """
 
@@ -42,7 +47,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import argparse
+import time
 
+from eval_utils import save_results_csv
 from models import *
 try:
     from models_deepFC import *   # only needed for the NetFC... models
@@ -124,7 +131,7 @@ parser.add_argument('-mod', '--model',
                     help="Network structure. Options: NetConv (configurable, use this), "
                          "Net1conv1fcXL, Net1conv1fcXL_cif, NetFC1x1024DOcust, NetFC1x1024DOcust_cif")
 parser.add_argument('-bird_dir', '--bird_dir',
-                    type=str, default='./bird_data',
+                    type=str, default='datasets/bird_data',
                     help="Folder with bird_train_x.pt, bird_train_y.pt, bird_test_x.pt, bird_test_y.pt")
 args = parser.parse_args()
 
@@ -414,6 +421,7 @@ for r in range(n_runs):
     # train the model
     test_accs = []
     losses = []
+    epoch_times = []
     for epoch in range(train_epochs):  # loop over the dataset multiple times
 
         # learning rate decay
@@ -426,6 +434,7 @@ for r in range(n_runs):
                     print('At epoch {} learning rate decreased to {}'.format(epoch, eta))
 
         running_loss = 0.0
+        epoch_start = time.perf_counter()
         for i, data in enumerate(trainloader, 0):
             # get the inputs; data is a list of [inputs, labels]
             inputs, target = data
@@ -539,11 +548,17 @@ for r in range(n_runs):
 
                             l_idx += 1  # needed to skip batchnorm
 
-            # keep track of the loss
-            loss = criterion(outputs, target)
+            # keep track of the loss (logging only; ERIN weight updates do not use it)
+            if learn_type == 'ERIN':
+                # outputs are already softmax probabilities, so take the NLL of their log
+                # (CrossEntropyLoss would apply a second softmax)
+                loss = F.nll_loss(torch.log(outputs.clamp_min(1e-12)), target)
+            else:
+                loss = criterion(outputs, target)
             # print statistics
             running_loss += loss.item()
 
+        epoch_times.append(time.perf_counter() - epoch_start)  # training time only, excludes testing
         curr_loss = running_loss / max(i, 1)
         print('[%d, %5d] loss: %.3f' %
               (epoch + 1, i + 1, curr_loss))
@@ -553,6 +568,7 @@ for r in range(n_runs):
         print('Testing...')
         correct = 0
         total = 0
+        all_true, all_pred = [], []
         # since we're not training, we don't need to calculate the gradients for our outputs
         with torch.no_grad():
             for test_data in testloader:
@@ -563,6 +579,10 @@ for r in range(n_runs):
                 _, predicted = torch.max(test_outputs.data, 1)
                 total += test_labels.size(0)
                 correct += (predicted == test_labels).sum().item()
+                all_true.append(test_labels.numpy())
+                all_pred.append(predicted.numpy())
+        final_true = np.concatenate(all_true)   # after the last epoch these hold the final predictions
+        final_pred = np.concatenate(all_pred)
 
         print('Test accuracy: {} %'.format(100 * correct / total))
         test_accs.append(100 * correct / total)
@@ -572,3 +592,16 @@ for r in range(n_runs):
         np.savetxt(savepath + '/test_acc_run' + str(r) + '.txt', test_accs)
 
     print('Finished Training')
+
+    # final (last-epoch) metrics, saved in the same CSV layout as knn_baseline.py
+    method_name = 'pepita' if learn_type == 'ERIN' else 'backprop'
+    run_seed = (int(seed) + r) if seed is not None else 'run{}'.format(r)
+    np.save(savepath + '/test_predictions_run' + str(r) + '.npy', np.stack([final_true, final_pred]))
+    out = save_results_csv('results', method_name, dataset, run_seed, final_true, final_pred,
+                           extra={'model': model, 'epochs': train_epochs,
+                                  'batch_size': batch_size, 'eta': eta_init,
+                                  'update_type': update_type,
+                                  'sec_per_epoch': float(np.mean(epoch_times)),
+                                  'train_time_sec': float(np.sum(epoch_times))})
+    print('FINAL (last epoch): acc={test_acc:.4f}  balanced_acc={test_balanced_acc:.4f}  '
+          'macro_f1={test_macro_f1:.4f}  sec/epoch={sec_per_epoch:.1f}'.format(**out))

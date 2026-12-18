@@ -1,0 +1,2 @@
+method,dataset,seed,pca,k,weights,metric,val_acc,test_acc,test_balanced_acc,test_macro_f1
+knn,bird,0,100,5,distance,cosine,0.68,0.35714285714285715,0.35373966891120884,0.30590122075599996
