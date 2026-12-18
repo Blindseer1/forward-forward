@@ -1,10 +1,15 @@
-__pycache__/
-*.pyc
 .venv/
 venv/
-*.pt
+vevn/
+__pycache__/
+*.pyc
 *.pth
+*.pt
+*.npy
 .DS_Store
+data/
+bird_data/
+res_*/
 
 # large datasets: re-create with `python scripts/download_datasets.py`
 datasets/mnist/

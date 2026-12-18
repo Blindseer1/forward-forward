@@ -1,0 +1,2 @@
+method,dataset,seed,pca,k,weights,metric,val_acc,test_acc,test_balanced_acc,test_macro_f1
+knn,bird,0,100,1,uniform,euclidean,0.8179916317991632,0.4592302674494455,0.4144578660946028,0.3814232193590537
