@@ -1,3 +1,6 @@
+.venv/
+*.pth
+.DS_Store
 venv/
 __pycache__/
 *.pyc
@@ -8,3 +11,4 @@ bird_data/
 *.npy
 res_*/
 vevn/
+

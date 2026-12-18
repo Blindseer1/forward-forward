@@ -1,0 +1,68 @@
+cifar10: 45000 train / 5000 val / 10000 test, 3x32x32, 10 classes, device=cuda
+
+=== Backprop CNN ===
+  [BP-CNN] epoch   1  loss=1.3709  val_acc=0.6256
+  [BP-CNN] epoch   2  loss=0.9506  val_acc=0.6866
+  [BP-CNN] epoch   3  loss=0.7884  val_acc=0.7208
+  [BP-CNN] epoch   4  loss=0.6809  val_acc=0.7604
+  [BP-CNN] epoch   5  loss=0.5960  val_acc=0.7628
+  [BP-CNN] epoch   6  loss=0.5243  val_acc=0.7796
+  [BP-CNN] epoch   7  loss=0.4618  val_acc=0.7820
+  [BP-CNN] epoch   8  loss=0.4035  val_acc=0.7838
+  [BP-CNN] epoch   9  loss=0.3507  val_acc=0.7948
+  [BP-CNN] epoch  10  loss=0.3025  val_acc=0.7974
+  [BP-CNN] epoch  11  loss=0.2594  val_acc=0.7934
+  [BP-CNN] epoch  12  loss=0.2303  val_acc=0.7994
+  [BP-CNN] epoch  13  loss=0.1914  val_acc=0.8022
+  [BP-CNN] epoch  14  loss=0.1681  val_acc=0.8050
+  [BP-CNN] epoch  15  loss=0.1475  val_acc=0.8024
+  [BP-CNN] epoch  16  loss=0.1253  val_acc=0.8026
+  [BP-CNN] epoch  17  loss=0.1088  val_acc=0.8078
+  [BP-CNN] epoch  18  loss=0.0947  val_acc=0.8060
+  [BP-CNN] epoch  19  loss=0.0812  val_acc=0.8092
+  [BP-CNN] epoch  20  loss=0.0736  val_acc=0.8076
+  [BP-CNN] epoch  21  loss=0.0637  val_acc=0.8072
+  [BP-CNN] epoch  22  loss=0.0573  val_acc=0.8152
+  [BP-CNN] epoch  23  loss=0.0520  val_acc=0.8120
+  [BP-CNN] epoch  24  loss=0.0462  val_acc=0.8150
+  [BP-CNN] epoch  25  loss=0.0418  val_acc=0.8122
+  [BP-CNN] epoch  26  loss=0.0403  val_acc=0.8122
+  [BP-CNN] epoch  27  loss=0.0384  val_acc=0.8130
+  [BP-CNN] epoch  28  loss=0.0359  val_acc=0.8148
+  [BP-CNN] epoch  29  loss=0.0349  val_acc=0.8142
+  [BP-CNN] epoch  30  loss=0.0376  val_acc=0.8144
+  TEST acc=0.8050  (95s)
+
+=== Forward-Forward CNN ===
+  [FF-CNN] epoch   1  layer_losses=[0.6784, 0.6784, 0.6862]  val_acc=0.3530
+  [FF-CNN] epoch   2  layer_losses=[0.6707, 0.6527, 0.6426]  val_acc=-
+  [FF-CNN] epoch   3  layer_losses=[0.6686, 0.6453, 0.6248]  val_acc=-
+  [FF-CNN] epoch   4  layer_losses=[0.6653, 0.6314, 0.5998]  val_acc=-
+  [FF-CNN] epoch   5  layer_losses=[0.6644, 0.6241, 0.5856]  val_acc=0.5595
+  [FF-CNN] epoch   6  layer_losses=[0.6611, 0.6124, 0.5662]  val_acc=-
+  [FF-CNN] epoch   7  layer_losses=[0.6584, 0.6056, 0.5493]  val_acc=-
+  [FF-CNN] epoch   8  layer_losses=[0.6563, 0.5969, 0.5292]  val_acc=-
+  [FF-CNN] epoch   9  layer_losses=[0.654, 0.591, 0.5106]  val_acc=-
+  [FF-CNN] epoch  10  layer_losses=[0.6505, 0.5845, 0.4931]  val_acc=0.6380
+  [FF-CNN] epoch  11  layer_losses=[0.6495, 0.5782, 0.4754]  val_acc=-
+  [FF-CNN] epoch  12  layer_losses=[0.6468, 0.573, 0.458]  val_acc=-
+  [FF-CNN] epoch  13  layer_losses=[0.6447, 0.5645, 0.4369]  val_acc=-
+  [FF-CNN] epoch  14  layer_losses=[0.6436, 0.5622, 0.4238]  val_acc=-
+  [FF-CNN] epoch  15  layer_losses=[0.6416, 0.5575, 0.41]  val_acc=0.6935
+  [FF-CNN] epoch  16  layer_losses=[0.6401, 0.5509, 0.3912]  val_acc=-
+  [FF-CNN] epoch  17  layer_losses=[0.6381, 0.5476, 0.3764]  val_acc=-
+  [FF-CNN] epoch  18  layer_losses=[0.6381, 0.5434, 0.3649]  val_acc=-
+  [FF-CNN] epoch  19  layer_losses=[0.636, 0.5392, 0.3482]  val_acc=-
+  [FF-CNN] epoch  20  layer_losses=[0.6357, 0.5367, 0.3388]  val_acc=0.7130
+  [FF-CNN] epoch  21  layer_losses=[0.6339, 0.5338, 0.3283]  val_acc=-
+  [FF-CNN] epoch  22  layer_losses=[0.6328, 0.5281, 0.3159]  val_acc=-
+  [FF-CNN] epoch  23  layer_losses=[0.6319, 0.5257, 0.3109]  val_acc=-
+  [FF-CNN] epoch  24  layer_losses=[0.6315, 0.5238, 0.3018]  val_acc=-
+  [FF-CNN] epoch  25  layer_losses=[0.6305, 0.5207, 0.2974]  val_acc=0.7230
+  [FF-CNN] epoch  26  layer_losses=[0.6305, 0.52, 0.2924]  val_acc=-
+  [FF-CNN] epoch  27  layer_losses=[0.63, 0.5179, 0.288]  val_acc=-
+  [FF-CNN] epoch  28  layer_losses=[0.6302, 0.5172, 0.2864]  val_acc=-
+  [FF-CNN] epoch  29  layer_losses=[0.6298, 0.5146, 0.2845]  val_acc=-
+  [FF-CNN] epoch  30  layer_losses=[0.6299, 0.5152, 0.2838]  val_acc=0.7285
+  VAL acc=0.7172  TEST acc=0.7131  (643s)
+Saved results/images_cifar10.json
