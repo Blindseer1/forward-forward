@@ -1,119 +1,272 @@
-# Forward-Forward experiments (Luca)
+# Forward-Forward vs backprop: a team comparison on images, bird song, text and energy data
+We train neural networks with Geoffrey Hinton's **Forward-Forward (FF)** algorithm and compare them with
+backpropagation, PEPITA, SoftHebb and k-NN on the same data. Every task has a baseline that uses the same
+network body, so the comparison isolates the learning rule. This shows how far a local, backward-pass-free
+rule gets on real tasks, and where it falls short.
 
-Compares **Forward-Forward** with classic baselines on two tasks:
+**Headline results** (test set, seed 0 unless noted):
 
-1. **Image classification** on MNIST, CIFAR-10, and CIFAR-100: **Forward-Forward CNN** vs a **backprop CNN** with the same conv body
-2. **Building electricity forecasting** from past hourly readings (BDG2 dataset): **k-NN** vs **Forward-Forward MLP**
+| Task | Backprop | Forward-Forward | Other baselines |
+|---|---:|---:|---|
+| MNIST | **99.48 %** | 98.75 % | – |
+| CIFAR-10 | **80.50 %** | 71.31 % | – |
+| CIFAR-100 | **49.32 %** | 32.60 % | – |
+| Bird song, 20 species | **76.48 %** | 65.62 % | PEPITA 51.91 %, k-NN 45.92 % |
+| Text genre (Lit vs Info) | 91.0 % | **93.1 %** (competitive FF) | k-NN 91.2 % |
+| Electricity, 24 h ahead (MAE kWh) | – | **35.76** | k-NN 35.91, naive 47.05 |
 
-The PEPITA and k-NN image baselines from `main` are still in `pepita/` and `knn/`.
+FF nearly matches backprop on easy data. The gap grows with the number of classes, and FF is 6–8× slower to train.
 
-## Layout
-
-```
-datasets/      data (MNIST / CIFAR are git-ignored; BDG2 single-building CSV is committed)
-  bdg2/        README (source + license) and VALIDITY_REPORT.md for the electricity data
-scripts/       all code
-  models/      ff_conv.py, cnn_backprop.py, forward_forward.py, knn.py
-results/       *.json per experiment, SUMMARY.md tables, PROGRESS_NOTES.md, logs/
-requirements/  requirements.txt
-```
-
-## Setup
+## Quick start
 
 ```bash
+git clone <this repo> && cd forward-forward
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements/requirements.txt
-python scripts/download_datasets.py          # MNIST, CIFAR-10, CIFAR-100, BDG2 -> datasets/
+python scripts/download_datasets.py                 # MNIST, CIFAR-10, CIFAR-100, BDG2 -> datasets/
+python scripts/train_images.py --dataset mnist      # FF-CNN + BP-CNN -> results/images_mnist.json
 ```
 
-A CUDA GPU is used automatically when available (`--device cpu` forces CPU).
+A CUDA GPU is used when one is available. `--device cpu` forces the CPU.
 
-## Run
+## How Forward-Forward works
 
-```bash
-# Image classification (FF-CNN + BP-CNN) -> results/images_<dataset>.json
-python scripts/train_images.py --dataset mnist
-python scripts/train_images.py --dataset cifar10
-python scripts/train_images.py --dataset cifar100
+Backpropagation runs a forward pass, then sends error derivatives backwards through every layer. FF
+replaces both with **two forward passes** that each use the same procedure on different data:
 
-# Electricity forecasting, 1 h and 24 h ahead (k-NN + FF) -> results/forecast_<building>.json
-python scripts/train_forecast.py                    # predicts change from last reading (default)
-python scripts/train_forecast.py --target level     # predicts kWh directly
+* a **positive pass** on real data, where every layer tries to *raise* its goodness;
+* a **negative pass** on fake data, where every layer tries to *lower* it.
 
-# Tables for all results -> results/SUMMARY.md
-python scripts/summarize_results.py
+A layer's **goodness** is the sum of its squared activities. Each layer turns goodness into the probability
+that its input is real, using a threshold $\theta$:
 
-# Quick smoke tests
-python scripts/train_images.py --dataset cifar10 --epochs 2 --max-train 5000 --tag _smoke
-python scripts/train_forecast.py --horizons 1 --ff-epochs 100
+$$p(\text{positive}) = \sigma\Big(\sum_j y_j^2 - \theta\Big)$$
+
+Each layer optimises this on its own. No error signal crosses layer boundaries, so a layer does not need to
+know how the layers before it computed their outputs.
+
+One detail makes stacking work. Before a layer's output goes to the next layer, its activity vector is
+**normalised to unit length**. Goodness lives in the length, so the next layer can't just read off the
+previous layer's answer; it has to learn from the *direction* of the activity vector, which carries the
+features.
+
+For supervised learning, Hinton writes the label into the input. On MNIST he replaces the first 10 pixels
+with a one-hot label:
+
+* positive data is the image with its **correct** label;
+* negative data is the same image with a **wrong** label.
+
+To classify a new image, the network runs once per possible label and picks the label with the highest
+total goodness.
+
+```mermaid
+flowchart LR
+    P["image + correct label<br/>(positive)"] --> L1
+    N["image + wrong label<br/>(negative)"] --> L1
+    L1["layer 1<br/>local loss: goodness ↑ pos, ↓ neg"] -->|"normalise length"| L2
+    L2["layer 2<br/>local loss"] -->|"normalise length"| L3
+    L3["layer 3<br/>local loss"]
 ```
 
-`python scripts/train_images.py -h` and `python scripts/train_forecast.py -h` list every option.
+**Why bother?** Hinton's case for FF in the paper:
 
-## Results (seed 0, single run)
+* it learns without knowing the details of the forward computation, so a layer can be a black box;
+* it does not have to store activations for a backward pass, so it can keep learning while data streams
+  through, for example on video;
+* it fits better with how cortex might learn, and with low-power analog hardware where exact
+  backpropagation is impractical.
 
-### Image classification: test accuracy at the final epoch
+**What the paper reports.** A 4×2000 ReLU network trained with FF for 60 epochs gets 1.36 % test error on
+MNIST, about what backprop reaches in 20 epochs. On CIFAR-10, with locally connected layers and no weight
+sharing, FF is only slightly worse than backprop. FF is slower than backprop and does not generalise as well
+on some problems, so Hinton presents it as an investigation rather than a replacement.
 
-| Dataset | Backprop CNN | Forward-Forward CNN |
+> [!NOTE]
+> The paper also covers an unsupervised version that builds negative data by mixing two images with a
+> blurred random mask, and a "sleep"-like phase where negative data is generated by the network itself.
+> We only use the supervised, label-in-the-input version and variants of it.
+
+## What's on each branch
+
+| Branch | Owner | Contents | Merged into `main` |
+|---|---|---|---|
+| `main` | team | Everything below except the text experiments | – |
+| `birb` | Vlad | PEPITA and k-NN baselines on images and bird spectrograms, SoftHebb code, bird data preprocessing | yes (PRs #1–#3) |
+| `luca-tasks` | Luca | FF-CNN vs backprop CNN on MNIST / CIFAR / birds; k-NN vs FF on electricity forecasting | yes (PR #4); later bird work not yet |
+| `andrei-clear-text` | Andrei | k-NN, backprop MLP and two FF variants on the CLEAR text corpus | no |
+
+Folders on `main` and `luca-tasks`:
+
+```text
+scripts/        FF-CNN, backprop CNN, FF MLP, k-NN; training and summary scripts (luca-tasks)
+pepita/         PEPITA and backprop with one shared conv net (birb)
+knn/            k-NN baseline with PCA, for images and birds (birb)
+softhebb/       SoftHebb training code, work in progress (birb)
+datasets/       data; BDG2 building CSV and its validity report are committed
+results/        *.json and *.csv per experiment, SUMMARY.md, PROGRESS_NOTES.md, logs/
+```
+
+## Results
+
+All runs are a single seed unless the table says otherwise, on one GTX 1660 SUPER (6 GB). Full metrics,
+chosen hyper-parameters and per-epoch histories are in `results/*.json`, and
+[`results/SUMMARY.md`](results/SUMMARY.md) is generated from them.
+
+### Images: FF-CNN vs backprop CNN (`luca-tasks`)
+
+Both models share one conv body (3 × conv3x3 → ReLU → maxpool, 64/128/256 channels), so only the
+learning rule differs. No data augmentation.
+
+| Dataset | Epochs | Backprop CNN | FF-CNN | Gap | BP time | FF time |
+|---|---:|---:|---:|---:|---:|---:|
+| MNIST | 20 | **99.48 %** | 98.75 % | −0.7 pp | 64 s | 389 s |
+| CIFAR-10 | 30 | **80.50 %** | 71.31 % | −9.2 pp | 95 s | 643 s |
+| CIFAR-100 | 30 | **49.32 %** | 32.60 % | −16.7 pp | 96 s | 728 s |
+
+For comparison, Hinton reports about 59 % on CIFAR-10 for his best FF network. Our FF-CNN reaches 71 %
+because of three changes, each chosen on a CIFAR-10 validation subset:
+
+| Change | Val acc with | Val acc without |
 |---|---:|---:|
-| MNIST | **99.48 %** | 98.75 % |
-| CIFAR-10 | **80.50 %** | 71.31 % |
-| CIFAR-100 | **49.32 %** | 32.60 % |
+| SymBa loss instead of Hinton's threshold loss | 45.2 % | 29.3 % |
+| Hard negatives (the wrong label the model likes most) instead of random ones | 45.2 % | 35.1 % |
+| Label fed to every conv block instead of the input only | 45.2 % | 43.1 % |
 
-### Electricity forecasting: BDG2 `Hog_office_Shawnna`, test = 2017-09-14 → 2017-12-31, MAE in kWh (MAPE)
+Raising SymBa's α from 4 to 20 then took validation accuracy to 49.7 %.
+
+### Bird song: 20 species of Western Mediterranean wetland birds (`birb` + `luca-tasks`)
+
+Inputs are 1×32×32 spectrograms of 1 s clips. Test and validation are split **by recording**, because
+neighbouring clips from one recording are near-duplicates. Guessing the most common species gets 19.86 %.
+
+| Model | Seeds | Test acc | Balanced acc | Macro-F1 | Train time |
+|---|---:|---:|---:|---:|---:|
+| Backprop CNN | 1 | **76.48 %** | **76.20 %** | **75.70 %** | 28 s |
+| FF-CNN | 1 | 65.62 % | 59.43 % | 58.42 % | 191 s |
+| PEPITA (conv) | 3 | 51.91 ± 0.08 % | 43.76 ± 0.75 % | 43.08 ± 1.02 % | ≈ 65 min |
+| k-NN, PCA-100 | 1 | 45.92 % | 41.45 % | 38.14 % | – |
+
+FF struggles most with rare species: 7.6 % on *Anas platyrhynchos* (201 training clips), where backprop
+gets 36 %. Hard negatives are drawn per sample, so rare classes seldom appear as positives.
+
+> [!WARNING]
+> There are two k-NN bird files. `results/knn_bird_seed0.csv` (used above) reports 45.9 % test with 81.8 %
+> validation accuracy, which suggests the validation split was by clip, not by recording.
+> `knn/results/knn_bird_seed0.csv` reports 35.7 %. Which one is final is still open.
+
+### Text: CLEAR corpus (`andrei-clear-text`)
+
+| Model | Genre: Lit vs Info | Next character (113 classes) |
+|---|---:|---:|
+| k-NN | 91.2 % | 13.5 % |
+| Backprop MLP | 91.0 % | **35.2 %** |
+| FF, Hinton-style overlay | 51.2 % | – |
+| FF, competitive | **93.1 %** | 17.5 % |
+
+Hinton-style FF with the label overlaid on TF-IDF features stays at chance. The **competitive** variant
+gives each class its own group of units and trains per-class goodness with softmax cross-entropy, so it
+needs no negative data. It is the best model on genre classification, but sits far below backprop on next
+character prediction, where its bag-of-characters input loses word order.
+
+### Electricity forecasting: BDG2 building `Hog_office_Shawnna` (`luca-tasks`)
+
+Predict hourly kWh 1 h and 24 h ahead from the last 24 readings, the same hour on the previous 7 days, and
+calendar features. Chronological 70/15/15 split; test is 2017-09-14 → 2017-12-31. MAE in kWh (MAPE).
 
 | Model | 1 h ahead | 24 h ahead |
 |---|---:|---:|
 | naive: last value | 26.02 (7.26 %) | 53.32 (14.58 %) |
 | naive: same hour last week | 47.05 (12.88 %) | 47.05 (12.88 %) |
 | k-NN | **15.67 (4.45 %)** | 35.91 (10.23 %) |
-| Forward-Forward MLP | 16.71 (4.69 %) | **35.76 (10.08 %)** |
+| FF MLP | 16.71 (4.69 %) | **35.76 (10.08 %)** |
 
-Both models predict the change from the last reading (`--target delta`). Predicting kWh directly
-is clearly worse for both (see `results/SUMMARY.md`). Full metrics (RMSE, R², chosen hyper-parameters,
-per-epoch histories) are in `results/*.json`.
+FF is a classifier, so the target is cut into 20 quantile bins and the forecast is the expected bin value
+under a softmax over goodness. Both models predict the *change* from the last reading. Predicting kWh
+directly is worse for both (FF 34.77 MAE at 1 h), and that choice matters more than the model.
 
-## Methods
+## Usage
 
-**Forward-Forward CNN** (`scripts/models/ff_conv.py`). Hinton's FF extends the MLP version from
-`andrei-clear-text` to conv layers. There are 3 blocks of conv3x3 → ReLU → maxpool (64/128/256 channels).
-The one-hot label is fed as constant feature maps to every block. Each block is trained only on its own
-goodness (mean squared activity), using the SymBa loss `softplus(-α(g_pos − g_neg))` with α = 20.
-Positive data is the image with its true label. Negative data is the image with a **hard** wrong label,
-sampled from the model's own goodness over 9 random wrong labels. Activity is normalized between blocks,
-so goodness can't leak to the next layer. Prediction tries every label and picks the one with the
-highest total goodness. These choices were made on a CIFAR-10 validation subset: SymBa beat the
-threshold loss (45 % vs 29 %), hard negatives beat random ones (45 % vs 35 %), and labels at every
-layer beat first-layer-only (45 % vs 43 %).
+```bash
+# Images: FF-CNN + BP-CNN -> results/images_<dataset>.json
+python scripts/train_images.py --dataset cifar10
+python scripts/train_images.py --dataset cifar10 --epochs 2 --max-train 5000 --tag _smoke   # quick check
 
-**Backprop CNN** (`scripts/models/cnn_backprop.py`). Same conv body, plus dropout and a linear head,
-trained end-to-end with cross-entropy (AdamW, cosine LR). Neither model uses data augmentation.
-10 % of the training set is held out for validation, and the test set is scored once with the
-final-epoch model.
+# Bird spectrograms -> results/images_bird.json (data setup below)
+python scripts/train_birds.py                      # add --models ff for FF only
 
-**Forward-Forward MLP for forecasting** (`scripts/models/forward_forward.py`). This is the FF from
-`andrei-clear-text` (Pezeshki implementation: 2 × 500 units, threshold 2.0, full-batch Adam), with these
-changes: the label is concatenated instead of overwriting features, the label scale is fixed at fit time,
-and negatives are re-sampled every epoch. Since FF is a classifier, the target is split into 20 quantile
-bins. The prediction is the expected bin median under softmax(goodness / T), with T chosen on validation.
+# Electricity forecasting, 1 h and 24 h ahead -> results/forecast_<building>.json
+python scripts/train_forecast.py                   # predicts the change (default)
+python scripts/train_forecast.py --target level    # predicts kWh directly
 
-**k-NN** (`scripts/models/knn.py`). Same protocol as `knn/knn_baseline.py`: k, weights, and metric
-are grid-searched on validation, the model is refit on train + validation, and the test set is scored once.
+# PEPITA / backprop with the shared conv net, and k-NN (from birb)
+python pepita/main_pytorch.py --dataset bird --learn_type ERIN --seed 0
+python knn/knn_baseline.py --dataset bird --seed 0
 
-**Forecast features** (`scripts/forecast_data.py`): the last 24 hourly readings, the same hour on each
-of the previous 7 days, and calendar features of the target hour (hour, day of week, and day of year
-as sin/cos, plus a weekend flag). The split is chronological 70/15/15 and features are scaled with
-training statistics only.
+# Rebuild results/SUMMARY.md
+python scripts/summarize_results.py
+```
 
-## Datasets
+Every script lists its options with `-h`. PEPITA's flags are in [`pepita/usage.md`](pepita/usage.md). The
+text experiments live on `andrei-clear-text`; check out that branch and see its README.
 
-* MNIST, CIFAR-10, CIFAR-100 via `torchvision` (stored in `datasets/<name>/`, git-ignored)
-* **BDG2**, the Building Data Genome Project 2 (Miller et al., *Scientific Data* 2020, CC BY-SA 4.0).
-  The choice of dataset and building, with the data-quality checks, is documented in
+<details>
+<summary>Method details</summary>
+
+**FF-CNN** (`scripts/models/ff_conv.py`). Three blocks of conv3x3 → ReLU → maxpool (64/128/256
+channels). The one-hot label is fed to every block as constant feature maps, computed as a per-class bias
+map so CIFAR-100 stays fast. Each block is trained only on its own goodness (mean squared activity) with the
+SymBa loss `softplus(-α(g_pos − g_neg))`, α = 20. Negative data pairs the image with a hard wrong label,
+sampled from the model's own goodness over 9 random wrong labels. Activity is normalised between blocks.
+Prediction tries every label and picks the highest total goodness.
+
+**Backprop CNN** (`scripts/models/cnn_backprop.py`). The same conv body plus dropout and a linear head,
+trained end-to-end with cross-entropy (AdamW, cosine LR). 10 % of the training set is held out for
+validation, and the test set is scored once with the final-epoch model.
+
+**FF MLP for forecasting** (`scripts/models/forward_forward.py`). The FF from `andrei-clear-text`
+(Pezeshki implementation: 2 × 500 units, threshold 2.0, full-batch Adam). The label is concatenated instead
+of overwriting features, the label scale is fixed at fit time, and negatives are re-sampled every epoch.
+
+**k-NN** (`scripts/models/knn.py`, `knn/knn_baseline.py`). k, weights and metric are grid-searched on
+validation, the model is refit on train + validation, and the test set is scored once.
+
+**PEPITA** (`pepita/`). Replaces the backward pass with a second forward pass on the input plus a random
+projection of the error (Dellaferrera & Kreiman, 2022), on a conv net shared with a backprop run.
+
+**SoftHebb** (`softhebb/`). Hebbian conv layers with soft winner-take-all. The training script imports
+modules that are not committed yet, so it has no results.
+
+</details>
+
+<details>
+<summary>Datasets</summary>
+
+* **MNIST, CIFAR-10, CIFAR-100** via `torchvision`, stored in `datasets/<name>/` (git-ignored).
+* **Western Mediterranean Wetlands Birds** spectrograms, Zenodo record 7505820. Unzip into
+  `datasets/spectrograms/`, then run
+  `python datasets/spectrograms/preprocess_birds.py --file_col spectrogram_name --group_col audio_name --size 32 --out bird_data`
+  to build `bird_data/*.pt`.
+* **BDG2**, the Building Data Genome Project 2 (Miller et al., *Scientific Data* 2020, CC BY-SA 4.0). Why
+  this building was chosen, and the data-quality checks, are in
   [`datasets/bdg2/VALIDITY_REPORT.md`](datasets/bdg2/VALIDITY_REPORT.md).
+* **CLEAR** corpus (`andrei-clear-text`, in `data/CLEAR.csv`).
 
-## Sources
+</details>
 
-* Hinton, G. *The Forward-Forward Algorithm: Some Preliminary Investigations* (2022)
-* Lee, H.-C. & Song, J. *SymBa: A Symmetric Balanced loss for Forward-Forward* (2023)
-* FF MLP adapted from [`mpezeshki/pytorch_forward_forward`](https://github.com/mpezeshki/pytorch_forward_forward) via `andrei-clear-text`
+## Next steps
+
+- [ ] Several seeds for every model, reported as mean ± std
+- [ ] Data augmentation for both CNNs (both overfit on CIFAR-100)
+- [ ] Class-balanced sampling for FF on the bird data
+- [ ] Try the competitive FF on images and forecasting
+- [ ] Merge `andrei-clear-text` and align the result format across branches
+- [ ] Finish SoftHebb and settle which k-NN bird result is final
+
+## References
+
+* Hinton, G. *The Forward-Forward Algorithm: Some Preliminary Investigations.* arXiv:2212.13345, 2022.
+  <https://arxiv.org/abs/2212.13345>
+* Lee, H.-C. & Song, J. *SymBa: A Symmetric Balanced loss for Forward-Forward.* 2023.
+* Dellaferrera, G. & Kreiman, G. *Error-driven Input Modulation: Solving the Credit Assignment Problem
+  without a Backward Pass* (PEPITA). ICML 2022.
+* FF MLP adapted from [`mpezeshki/pytorch_forward_forward`](https://github.com/mpezeshki/pytorch_forward_forward).
