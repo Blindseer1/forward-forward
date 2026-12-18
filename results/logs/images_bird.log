@@ -1,0 +1,68 @@
+birds: 12931 train / 1409 val (by recording) / 3066 test clips, 1x32x32, 20 species, majority-class test acc 0.199, device=cuda
+
+=== Backprop CNN ===
+  [BP-CNN] epoch   1  loss=1.2694  val_acc=0.5216
+  [BP-CNN] epoch   2  loss=0.6137  val_acc=0.6977
+  [BP-CNN] epoch   3  loss=0.4592  val_acc=0.7402
+  [BP-CNN] epoch   4  loss=0.3173  val_acc=0.7232
+  [BP-CNN] epoch   5  loss=0.2598  val_acc=0.6977
+  [BP-CNN] epoch   6  loss=0.2040  val_acc=0.7076
+  [BP-CNN] epoch   7  loss=0.1773  val_acc=0.7303
+  [BP-CNN] epoch   8  loss=0.1421  val_acc=0.7040
+  [BP-CNN] epoch   9  loss=0.1110  val_acc=0.7665
+  [BP-CNN] epoch  10  loss=0.1029  val_acc=0.7055
+  [BP-CNN] epoch  11  loss=0.0788  val_acc=0.7431
+  [BP-CNN] epoch  12  loss=0.0656  val_acc=0.7417
+  [BP-CNN] epoch  13  loss=0.0523  val_acc=0.7275
+  [BP-CNN] epoch  14  loss=0.0847  val_acc=0.7516
+  [BP-CNN] epoch  15  loss=0.0716  val_acc=0.7168
+  [BP-CNN] epoch  16  loss=0.0371  val_acc=0.7615
+  [BP-CNN] epoch  17  loss=0.0288  val_acc=0.7658
+  [BP-CNN] epoch  18  loss=0.0234  val_acc=0.7445
+  [BP-CNN] epoch  19  loss=0.0212  val_acc=0.7630
+  [BP-CNN] epoch  20  loss=0.0158  val_acc=0.7743
+  [BP-CNN] epoch  21  loss=0.0144  val_acc=0.7729
+  [BP-CNN] epoch  22  loss=0.0134  val_acc=0.7644
+  [BP-CNN] epoch  23  loss=0.0118  val_acc=0.7516
+  [BP-CNN] epoch  24  loss=0.0107  val_acc=0.7665
+  [BP-CNN] epoch  25  loss=0.0096  val_acc=0.7594
+  [BP-CNN] epoch  26  loss=0.0087  val_acc=0.7615
+  [BP-CNN] epoch  27  loss=0.0104  val_acc=0.7566
+  [BP-CNN] epoch  28  loss=0.0087  val_acc=0.7601
+  [BP-CNN] epoch  29  loss=0.0082  val_acc=0.7601
+  [BP-CNN] epoch  30  loss=0.0084  val_acc=0.7594
+  VAL acc=0.7594 bal_acc=0.7706 | TEST acc=0.7648 bal_acc=0.7620 macro_f1=0.7570 (28s)
+
+=== Forward-Forward CNN ===
+  [FF-CNN] epoch   1  layer_losses=[0.666, 0.6769, 0.68]  val_acc=0.2995
+  [FF-CNN] epoch   2  layer_losses=[0.6539, 0.6331, 0.5627]  val_acc=-
+  [FF-CNN] epoch   3  layer_losses=[0.6449, 0.5859, 0.4806]  val_acc=-
+  [FF-CNN] epoch   4  layer_losses=[0.638, 0.5464, 0.4297]  val_acc=-
+  [FF-CNN] epoch   5  layer_losses=[0.6267, 0.5012, 0.3821]  val_acc=0.5869
+  [FF-CNN] epoch   6  layer_losses=[0.6157, 0.4756, 0.3704]  val_acc=-
+  [FF-CNN] epoch   7  layer_losses=[0.616, 0.451, 0.3503]  val_acc=-
+  [FF-CNN] epoch   8  layer_losses=[0.6017, 0.4247, 0.3249]  val_acc=-
+  [FF-CNN] epoch   9  layer_losses=[0.5981, 0.4597, 0.3587]  val_acc=-
+  [FF-CNN] epoch  10  layer_losses=[0.5909, 0.3872, 0.296]  val_acc=0.6494
+  [FF-CNN] epoch  11  layer_losses=[0.585, 0.3816, 0.2778]  val_acc=-
+  [FF-CNN] epoch  12  layer_losses=[0.5831, 0.3734, 0.2635]  val_acc=-
+  [FF-CNN] epoch  13  layer_losses=[0.5786, 0.3568, 0.2501]  val_acc=-
+  [FF-CNN] epoch  14  layer_losses=[0.5707, 0.3649, 0.2504]  val_acc=-
+  [FF-CNN] epoch  15  layer_losses=[0.5673, 0.3454, 0.2365]  val_acc=0.6494
+  [FF-CNN] epoch  16  layer_losses=[0.5672, 0.3433, 0.2259]  val_acc=-
+  [FF-CNN] epoch  17  layer_losses=[0.5643, 0.3314, 0.2168]  val_acc=-
+  [FF-CNN] epoch  18  layer_losses=[0.5596, 0.321, 0.1995]  val_acc=-
+  [FF-CNN] epoch  19  layer_losses=[0.5604, 0.3176, 0.193]  val_acc=-
+  [FF-CNN] epoch  20  layer_losses=[0.5523, 0.3092, 0.1891]  val_acc=0.6828
+  [FF-CNN] epoch  21  layer_losses=[0.555, 0.3099, 0.1829]  val_acc=-
+  [FF-CNN] epoch  22  layer_losses=[0.5534, 0.3057, 0.1748]  val_acc=-
+  [FF-CNN] epoch  23  layer_losses=[0.5498, 0.3088, 0.1793]  val_acc=-
+  [FF-CNN] epoch  24  layer_losses=[0.5527, 0.2991, 0.1666]  val_acc=-
+  [FF-CNN] epoch  25  layer_losses=[0.5513, 0.3012, 0.1685]  val_acc=0.6835
+  [FF-CNN] epoch  26  layer_losses=[0.5493, 0.2928, 0.16]  val_acc=-
+  [FF-CNN] epoch  27  layer_losses=[0.5447, 0.2912, 0.16]  val_acc=-
+  [FF-CNN] epoch  28  layer_losses=[0.5463, 0.2888, 0.159]  val_acc=-
+  [FF-CNN] epoch  29  layer_losses=[0.5518, 0.2894, 0.1597]  val_acc=-
+  [FF-CNN] epoch  30  layer_losses=[0.5452, 0.2907, 0.1589]  val_acc=0.6877
+  VAL acc=0.6877 bal_acc=0.6011 | TEST acc=0.6562 bal_acc=0.5943 macro_f1=0.5842 (191s)
+Saved results/images_bird.json

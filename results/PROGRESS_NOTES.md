@@ -23,6 +23,17 @@
 Training time on a GTX 1660 SUPER: BP ≈ 1–1.5 min, FF ≈ 6.5–12 min per dataset (FF must
 score negatives and, at test time, every label).
 
+### Bird spectrograms (20 species, 32x32, split by recording; majority class = 19.9 %)
+
+| Model | Test acc | Balanced acc | Macro-F1 | Time |
+|---|---:|---:|---:|---:|
+| Backprop CNN | 76.48 % | 76.20 % | 75.70 % | 28 s |
+| FF CNN | 65.62 % | 59.43 % | 58.42 % | 191 s |
+
+FF's balanced accuracy is 6 pp below its plain accuracy, so it does worst on rare species
+(*Anas platyrhynchos* 7.6 %, *Ardea purpurea* 11.4 %). Hard negatives are drawn per sample,
+so rare classes rarely appear as positives. Class-balanced sampling is the obvious next step.
+
 ### Forecasting: `Hog_office_Shawnna`, MAE kWh (MAPE)
 
 | Model | 1 h | 24 h |

@@ -2,7 +2,8 @@
 
 Compares **Forward-Forward** with classic baselines on two tasks:
 
-1. **Image classification** on MNIST, CIFAR-10, and CIFAR-100: **Forward-Forward CNN** vs a **backprop CNN** with the same conv body
+1. **Image classification** on MNIST, CIFAR-10, CIFAR-100, and **bird-song spectrograms** (Western Mediterranean Wetlands Birds):
+   **Forward-Forward CNN** vs a **backprop CNN** with the same conv body
 2. **Building electricity forecasting** from past hourly readings (BDG2 dataset): **k-NN** vs **Forward-Forward MLP**
 
 The PEPITA and k-NN image baselines from `main` are still in `pepita/` and `knn/`.
@@ -12,6 +13,7 @@ The PEPITA and k-NN image baselines from `main` are still in `pepita/` and `knn/
 ```
 datasets/      data (MNIST / CIFAR are git-ignored; BDG2 single-building CSV is committed)
   bdg2/        README (source + license) and VALIDITY_REPORT.md for the electricity data
+  spectrograms/  bird spectrograms (raw .npy + zip git-ignored), preprocess_birds.py, bird_data/ tensors
 scripts/       all code
   models/      ff_conv.py, cnn_backprop.py, forward_forward.py, knn.py
 results/       *.json per experiment, SUMMARY.md tables, PROGRESS_NOTES.md, logs/
@@ -36,6 +38,9 @@ python scripts/train_images.py --dataset mnist
 python scripts/train_images.py --dataset cifar10
 python scripts/train_images.py --dataset cifar100
 
+# Bird spectrograms (FF-CNN + BP-CNN) -> results/images_bird.json
+python scripts/train_birds.py                 # add --models ff for FF only
+
 # Electricity forecasting, 1 h and 24 h ahead (k-NN + FF) -> results/forecast_<building>.json
 python scripts/train_forecast.py                    # predicts change from last reading (default)
 python scripts/train_forecast.py --target level     # predicts kWh directly
@@ -59,6 +64,17 @@ python scripts/train_forecast.py --horizons 1 --ff-epochs 100
 | MNIST | **99.48 %** | 98.75 % |
 | CIFAR-10 | **80.50 %** | 71.31 % |
 | CIFAR-100 | **49.32 %** | 32.60 % |
+
+### Bird spectrograms: 20 species, 32x32, test split by recording
+
+| Model | Test acc | Balanced acc | Macro-F1 |
+|---|---:|---:|---:|
+| Backprop CNN | **76.48 %** | **76.20 %** | **75.70 %** |
+| Forward-Forward CNN | 65.62 % | 59.43 % | 58.42 % |
+
+Guessing the most common species would get 19.86 % accuracy. Validation is also split by recording, because
+neighbouring 1 s clips from the same recording are near-duplicates. FF has trouble with the rarest species:
+it gets 7.6 % on *Anas platyrhynchos* (201 training clips), where backprop gets 36 %.
 
 ### Electricity forecasting: BDG2 `Hog_office_Shawnna`, test = 2017-09-14 → 2017-12-31, MAE in kWh (MAPE)
 
@@ -108,6 +124,9 @@ training statistics only.
 ## Datasets
 
 * MNIST, CIFAR-10, CIFAR-100 via `torchvision` (stored in `datasets/<name>/`, git-ignored)
+* **Western Mediterranean Wetlands Birds** spectrograms (Zenodo record 7505820). To get them, unzip into
+  `datasets/spectrograms/`, then run `datasets/spectrograms/preprocess_birds.py` (`--file_col spectrogram_name
+  --group_col audio_name --size 32 --out bird_data`) to build `bird_data/*.pt`. Train and test are split by recording.
 * **BDG2**, the Building Data Genome Project 2 (Miller et al., *Scientific Data* 2020, CC BY-SA 4.0).
   The choice of dataset and building, with the data-quality checks, is documented in
   [`datasets/bdg2/VALIDITY_REPORT.md`](datasets/bdg2/VALIDITY_REPORT.md).

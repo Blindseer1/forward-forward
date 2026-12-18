@@ -1,0 +1,530 @@
+{
+  "task": "image_classification",
+  "dataset": "bird",
+  "n_classes": 20,
+  "species": [
+    "Acrocephalus arundinaceus",
+    "Acrocephalus melanopogon",
+    "Acrocephalus scirpaceus",
+    "Alcedo atthis",
+    "Anas (Mareca) strepera",
+    "Anas platyrhynchos",
+    "Ardea purpurea",
+    "Botaurus stellaris",
+    "Charadrius alexandrinus",
+    "Ciconia ciconia",
+    "Circus aeruginosus",
+    "Coracias garrulus",
+    "Dendrocopos minor",
+    "Fulica atra",
+    "Gallinula chloropus",
+    "Himantopus himantopus",
+    "Ixobrychus minutus",
+    "Motacilla flava",
+    "Porphyrio porphyrio",
+    "Tachybaptus ruficollis"
+  ],
+  "seed": 0,
+  "input": [
+    1,
+    32,
+    32
+  ],
+  "split": {
+    "train": 12931,
+    "val": 1409,
+    "test": 3066,
+    "val_split": "by recording",
+    "test_split": "by recording (preprocess_birds.py)"
+  },
+  "majority_class_test_acc": 0.19863013698630136,
+  "results": [
+    {
+      "model": "backprop_cnn",
+      "test_acc": 0.7648401826484018,
+      "final_val_acc": 0.759403832505323,
+      "test_balanced_acc": 0.7619701166571315,
+      "test_macro_f1": 0.7570369108657221,
+      "val_balanced_acc": 0.7706321572429842,
+      "test_per_class_acc": {
+        "Acrocephalus arundinaceus": 0.7241379310344828,
+        "Acrocephalus melanopogon": 0.8303747534516766,
+        "Acrocephalus scirpaceus": 0.7012448132780082,
+        "Alcedo atthis": 1.0,
+        "Anas (Mareca) strepera": 0.7,
+        "Anas platyrhynchos": 0.3619047619047619,
+        "Ardea purpurea": 0.6,
+        "Botaurus stellaris": 0.9896907216494846,
+        "Charadrius alexandrinus": 0.723404255319149,
+        "Ciconia ciconia": 0.7580645161290323,
+        "Circus aeruginosus": 0.7017543859649122,
+        "Coracias garrulus": 0.6696428571428571,
+        "Dendrocopos minor": 0.8869565217391304,
+        "Fulica atra": 0.7945205479452054,
+        "Gallinula chloropus": 0.7586206896551724,
+        "Himantopus himantopus": 0.7710280373831776,
+        "Ixobrychus minutus": 0.9834710743801653,
+        "Motacilla flava": 0.625,
+        "Porphyrio porphyrio": 0.825,
+        "Tachybaptus ruficollis": 0.8345864661654135
+      },
+      "epochs": 30,
+      "lr": 0.001,
+      "batch_size": 128,
+      "channels": [
+        64,
+        128,
+        256
+      ],
+      "params": 451604,
+      "seconds": 28.2,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.269415962272929,
+          "val_acc": 0.5216465578424414
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6137250105675168,
+          "val_acc": 0.6976579134137686
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.45924825894854276,
+          "val_acc": 0.7402413058907026
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.31732291459542294,
+          "val_acc": 0.723207948899929
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2598060228626427,
+          "val_acc": 0.6976579134137686
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.20401728345845657,
+          "val_acc": 0.7075940383250532
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.17725805612025286,
+          "val_acc": 0.730305180979418
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.1420915582918487,
+          "val_acc": 0.7040454222853088
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.11095997140797018,
+          "val_acc": 0.7665010645848119
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.10293984770558486,
+          "val_acc": 0.7054648687012065
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.07881546457684213,
+          "val_acc": 0.7430801987224982
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.06559210880439492,
+          "val_acc": 0.7416607523066004
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.052299425473770755,
+          "val_acc": 0.7274662881476224
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.0847161656908052,
+          "val_acc": 0.751596877217885
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.0716329071344412,
+          "val_acc": 0.716820440028389
+        },
+        {
+          "epoch": 16,
+          "train_loss": 0.03712860854571899,
+          "val_acc": 0.7615330021291696
+        },
+        {
+          "epoch": 17,
+          "train_loss": 0.02875939463068237,
+          "val_acc": 0.765791341376863
+        },
+        {
+          "epoch": 18,
+          "train_loss": 0.023446156727118788,
+          "val_acc": 0.7444996451383961
+        },
+        {
+          "epoch": 19,
+          "train_loss": 0.02118407004246269,
+          "val_acc": 0.7629524485450674
+        },
+        {
+          "epoch": 20,
+          "train_loss": 0.01578510300474477,
+          "val_acc": 0.7743080198722498
+        },
+        {
+          "epoch": 21,
+          "train_loss": 0.01441318131545136,
+          "val_acc": 0.772888573456352
+        },
+        {
+          "epoch": 22,
+          "train_loss": 0.01341227705052202,
+          "val_acc": 0.7643718949609652
+        },
+        {
+          "epoch": 23,
+          "train_loss": 0.011788109303609916,
+          "val_acc": 0.751596877217885
+        },
+        {
+          "epoch": 24,
+          "train_loss": 0.01074885067487267,
+          "val_acc": 0.7665010645848119
+        },
+        {
+          "epoch": 25,
+          "train_loss": 0.009607305307524325,
+          "val_acc": 0.759403832505323
+        },
+        {
+          "epoch": 26,
+          "train_loss": 0.008679732914364512,
+          "val_acc": 0.7615330021291696
+        },
+        {
+          "epoch": 27,
+          "train_loss": 0.01039962115259017,
+          "val_acc": 0.7565649396735273
+        },
+        {
+          "epoch": 28,
+          "train_loss": 0.008726569387581588,
+          "val_acc": 0.7601135557132718
+        },
+        {
+          "epoch": 29,
+          "train_loss": 0.0082211764738764,
+          "val_acc": 0.7601135557132718
+        },
+        {
+          "epoch": 30,
+          "train_loss": 0.008399884696499172,
+          "val_acc": 0.759403832505323
+        }
+      ]
+    },
+    {
+      "model": "forward_forward_cnn",
+      "test_acc": 0.6562296151337247,
+      "final_val_acc": 0.687721788502484,
+      "test_balanced_acc": 0.5942637233592679,
+      "test_macro_f1": 0.5841654098297295,
+      "val_balanced_acc": 0.6011363189520786,
+      "test_per_class_acc": {
+        "Acrocephalus arundinaceus": 0.6978653530377669,
+        "Acrocephalus melanopogon": 0.6627218934911243,
+        "Acrocephalus scirpaceus": 0.7966804979253111,
+        "Alcedo atthis": 0.9534883720930233,
+        "Anas (Mareca) strepera": 0.35555555555555557,
+        "Anas platyrhynchos": 0.0761904761904762,
+        "Ardea purpurea": 0.11428571428571428,
+        "Botaurus stellaris": 0.9690721649484536,
+        "Charadrius alexandrinus": 0.48936170212765956,
+        "Ciconia ciconia": 0.5645161290322581,
+        "Circus aeruginosus": 0.3157894736842105,
+        "Coracias garrulus": 0.26785714285714285,
+        "Dendrocopos minor": 0.8434782608695652,
+        "Fulica atra": 0.5342465753424658,
+        "Gallinula chloropus": 0.4827586206896552,
+        "Himantopus himantopus": 0.7990654205607477,
+        "Ixobrychus minutus": 0.9752066115702479,
+        "Motacilla flava": 0.6805555555555556,
+        "Porphyrio porphyrio": 0.675,
+        "Tachybaptus ruficollis": 0.631578947368421
+      },
+      "epochs": 30,
+      "lr": 0.001,
+      "batch_size": 128,
+      "channels": [
+        64,
+        128,
+        256
+      ],
+      "loss": "symba",
+      "alpha": 20.0,
+      "threshold": 2.0,
+      "negatives": "hard",
+      "n_candidates": 9,
+      "label_every_layer": true,
+      "params": 450304,
+      "seconds": 190.6,
+      "history": [
+        {
+          "epoch": 1,
+          "layer_losses": [
+            0.666,
+            0.6769,
+            0.68
+          ],
+          "val_acc": 0.2995032072067261
+        },
+        {
+          "epoch": 2,
+          "layer_losses": [
+            0.6539,
+            0.6331,
+            0.5627
+          ]
+        },
+        {
+          "epoch": 3,
+          "layer_losses": [
+            0.6449,
+            0.5859,
+            0.4806
+          ]
+        },
+        {
+          "epoch": 4,
+          "layer_losses": [
+            0.638,
+            0.5464,
+            0.4297
+          ]
+        },
+        {
+          "epoch": 5,
+          "layer_losses": [
+            0.6267,
+            0.5012,
+            0.3821
+          ],
+          "val_acc": 0.586941123008728
+        },
+        {
+          "epoch": 6,
+          "layer_losses": [
+            0.6157,
+            0.4756,
+            0.3704
+          ]
+        },
+        {
+          "epoch": 7,
+          "layer_losses": [
+            0.616,
+            0.451,
+            0.3503
+          ]
+        },
+        {
+          "epoch": 8,
+          "layer_losses": [
+            0.6017,
+            0.4247,
+            0.3249
+          ]
+        },
+        {
+          "epoch": 9,
+          "layer_losses": [
+            0.5981,
+            0.4597,
+            0.3587
+          ]
+        },
+        {
+          "epoch": 10,
+          "layer_losses": [
+            0.5909,
+            0.3872,
+            0.296
+          ],
+          "val_acc": 0.6493967175483704
+        },
+        {
+          "epoch": 11,
+          "layer_losses": [
+            0.585,
+            0.3816,
+            0.2778
+          ]
+        },
+        {
+          "epoch": 12,
+          "layer_losses": [
+            0.5831,
+            0.3734,
+            0.2635
+          ]
+        },
+        {
+          "epoch": 13,
+          "layer_losses": [
+            0.5786,
+            0.3568,
+            0.2501
+          ]
+        },
+        {
+          "epoch": 14,
+          "layer_losses": [
+            0.5707,
+            0.3649,
+            0.2504
+          ]
+        },
+        {
+          "epoch": 15,
+          "layer_losses": [
+            0.5673,
+            0.3454,
+            0.2365
+          ],
+          "val_acc": 0.6493967175483704
+        },
+        {
+          "epoch": 16,
+          "layer_losses": [
+            0.5672,
+            0.3433,
+            0.2259
+          ]
+        },
+        {
+          "epoch": 17,
+          "layer_losses": [
+            0.5643,
+            0.3314,
+            0.2168
+          ]
+        },
+        {
+          "epoch": 18,
+          "layer_losses": [
+            0.5596,
+            0.321,
+            0.1995
+          ]
+        },
+        {
+          "epoch": 19,
+          "layer_losses": [
+            0.5604,
+            0.3176,
+            0.193
+          ]
+        },
+        {
+          "epoch": 20,
+          "layer_losses": [
+            0.5523,
+            0.3092,
+            0.1891
+          ],
+          "val_acc": 0.6827537417411804
+        },
+        {
+          "epoch": 21,
+          "layer_losses": [
+            0.555,
+            0.3099,
+            0.1829
+          ]
+        },
+        {
+          "epoch": 22,
+          "layer_losses": [
+            0.5534,
+            0.3057,
+            0.1748
+          ]
+        },
+        {
+          "epoch": 23,
+          "layer_losses": [
+            0.5498,
+            0.3088,
+            0.1793
+          ]
+        },
+        {
+          "epoch": 24,
+          "layer_losses": [
+            0.5527,
+            0.2991,
+            0.1666
+          ]
+        },
+        {
+          "epoch": 25,
+          "layer_losses": [
+            0.5513,
+            0.3012,
+            0.1685
+          ],
+          "val_acc": 0.683463454246521
+        },
+        {
+          "epoch": 26,
+          "layer_losses": [
+            0.5493,
+            0.2928,
+            0.16
+          ]
+        },
+        {
+          "epoch": 27,
+          "layer_losses": [
+            0.5447,
+            0.2912,
+            0.16
+          ]
+        },
+        {
+          "epoch": 28,
+          "layer_losses": [
+            0.5463,
+            0.2888,
+            0.159
+          ]
+        },
+        {
+          "epoch": 29,
+          "layer_losses": [
+            0.5518,
+            0.2894,
+            0.1597
+          ]
+        },
+        {
+          "epoch": 30,
+          "layer_losses": [
+            0.5452,
+            0.2907,
+            0.1589
+          ],
+          "val_acc": 0.6877217888832092
+        }
+      ]
+    }
+  ]
+}

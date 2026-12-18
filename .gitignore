@@ -11,3 +11,10 @@ datasets/mnist/
 datasets/cifar10/
 datasets/cifar100/
 datasets/bdg2/raw/
+
+# bird spectrograms: raw .npy folders + zip are large; keep script, metadata, label map
+datasets/spectrograms.zip
+datasets/spectrograms/*
+!datasets/spectrograms/preprocess_birds.py
+!datasets/spectrograms/metadata.csv
+!datasets/spectrograms/bird_data/
