@@ -5,6 +5,8 @@ venv/
 *.pt
 *.pth
 .DS_Store
+scripts/
+reports/
 third_party/pytorch_forward_forward/data/
 third_party/CLEAR-Corpus/
 third_party/forward-forward/
