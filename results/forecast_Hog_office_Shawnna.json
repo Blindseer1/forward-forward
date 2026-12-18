@@ -1,0 +1,203 @@
+{
+  "task": "electricity_forecasting",
+  "dataset": "BDG2",
+  "building": "Hog_office_Shawnna",
+  "unit": "kWh",
+  "seed": 0,
+  "target": "delta",
+  "split": "chronological 70/15/15 (train/val/test)",
+  "results": [
+    {
+      "model": "knn",
+      "horizon": 1,
+      "target": "level",
+      "mae": 27.079854639519734,
+      "rmse": 35.28017346125317,
+      "mape": 8.107090238825826,
+      "r2": 0.9330307262212544,
+      "best_k": 21,
+      "best_weights": "distance",
+      "best_metric": "manhattan",
+      "best_val_mae": 32.29705129018315,
+      "seconds": 11.7
+    },
+    {
+      "model": "forward_forward",
+      "horizon": 1,
+      "target": "level",
+      "mae": 34.77402169805342,
+      "rmse": 43.40754463982018,
+      "mape": 10.621294155877528,
+      "r2": 0.8986217927441456,
+      "test_bin_acc": 0.32949750671269656,
+      "decoding": "soft",
+      "temperature": 1.0,
+      "val_mae": 38.95107352535026,
+      "n_bins": 20,
+      "hidden": [
+        500,
+        500
+      ],
+      "layer_epochs": 1000,
+      "lr": 0.03,
+      "threshold": 2.0,
+      "seconds": 85.8
+    },
+    {
+      "model": "knn",
+      "horizon": 24,
+      "target": "level",
+      "mae": 38.02850602444604,
+      "rmse": 51.34874221962154,
+      "mape": 11.44256985444534,
+      "r2": 0.8581354822435356,
+      "best_k": 41,
+      "best_weights": "distance",
+      "best_metric": "manhattan",
+      "best_val_mae": 44.796397981778995,
+      "seconds": 11.5
+    },
+    {
+      "model": "forward_forward",
+      "horizon": 24,
+      "target": "level",
+      "mae": 43.72896183633812,
+      "rmse": 59.12752780142576,
+      "mape": 13.260576823266291,
+      "r2": 0.8118979157009876,
+      "test_bin_acc": 0.3064825469888761,
+      "decoding": "soft",
+      "temperature": 1.0,
+      "val_mae": 46.963065108692966,
+      "n_bins": 20,
+      "hidden": [
+        500,
+        500
+      ],
+      "layer_epochs": 1000,
+      "lr": 0.03,
+      "threshold": 2.0,
+      "seconds": 84.6
+    },
+    {
+      "model": "naive_last_value",
+      "horizon": 1,
+      "mae": 26.023291522823172,
+      "rmse": 40.686420150992724,
+      "mape": 7.262558210403033,
+      "r2": 0.9109337586852954
+    },
+    {
+      "model": "naive_same_hour_yesterday",
+      "horizon": 1,
+      "mae": 53.31559685462217,
+      "rmse": 85.6212389661277,
+      "mape": 14.583479817395462,
+      "r2": 0.6055634225284328
+    },
+    {
+      "model": "naive_same_hour_last_week",
+      "horizon": 1,
+      "mae": 47.048952435749904,
+      "rmse": 74.22098679499474,
+      "mape": 12.877953397739736,
+      "r2": 0.7036072240769591
+    },
+    {
+      "model": "knn",
+      "horizon": 1,
+      "target": "delta",
+      "mae": 15.671749621484341,
+      "rmse": 24.267709926848173,
+      "mape": 4.4480379307951265,
+      "r2": 0.9683136834718491,
+      "best_k": 81,
+      "best_weights": "distance",
+      "best_metric": "cosine",
+      "best_val_mae": 24.33699323252291,
+      "seconds": 11.9
+    },
+    {
+      "model": "forward_forward",
+      "horizon": 1,
+      "target": "delta",
+      "mae": 16.70687930912382,
+      "rmse": 26.954546892797616,
+      "mape": 4.691922937476967,
+      "r2": 0.9609088688590598,
+      "test_bin_acc": 0.18181818181818182,
+      "decoding": "soft",
+      "temperature": 2.0,
+      "val_mae": 25.65186011459018,
+      "n_bins": 20,
+      "hidden": [
+        500,
+        500
+      ],
+      "layer_epochs": 1000,
+      "lr": 0.03,
+      "threshold": 2.0,
+      "seconds": 86.0
+    },
+    {
+      "model": "naive_last_value",
+      "horizon": 24,
+      "mae": 53.31559685462217,
+      "rmse": 85.6212389661277,
+      "mape": 14.583479817395462,
+      "r2": 0.6055634225284328
+    },
+    {
+      "model": "naive_same_hour_yesterday",
+      "horizon": 24,
+      "mae": 53.31559685462217,
+      "rmse": 85.6212389661277,
+      "mape": 14.583479817395462,
+      "r2": 0.6055634225284328
+    },
+    {
+      "model": "naive_same_hour_last_week",
+      "horizon": 24,
+      "mae": 47.048952435749904,
+      "rmse": 74.22098679499474,
+      "mape": 12.877953397739736,
+      "r2": 0.7036072240769591
+    },
+    {
+      "model": "knn",
+      "horizon": 24,
+      "target": "delta",
+      "mae": 35.905695190593775,
+      "rmse": 51.67640768117134,
+      "mape": 10.23004831289979,
+      "r2": 0.8563191801361039,
+      "best_k": 41,
+      "best_weights": "distance",
+      "best_metric": "manhattan",
+      "best_val_mae": 45.86617197717326,
+      "seconds": 12.2
+    },
+    {
+      "model": "forward_forward",
+      "horizon": 24,
+      "target": "delta",
+      "mae": 35.76098687018556,
+      "rmse": 51.95742096026818,
+      "mape": 10.080783487253493,
+      "r2": 0.8547522755502197,
+      "test_bin_acc": 0.16609129267357114,
+      "decoding": "soft",
+      "temperature": 1.0,
+      "val_mae": 45.60138741146101,
+      "n_bins": 20,
+      "hidden": [
+        500,
+        500
+      ],
+      "layer_epochs": 1000,
+      "lr": 0.03,
+      "threshold": 2.0,
+      "seconds": 75.9
+    }
+  ]
+}

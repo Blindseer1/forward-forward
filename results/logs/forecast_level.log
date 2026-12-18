@@ -1,0 +1,36 @@
+Hog_office_Shawnna: 17544 hourly readings 2016-01-01 00:00:00 -> 2017-12-31 23:00:00, device=cuda
+
+##### horizon = 1 h  |  17376 windows, 37 features  |  train 2016-01-07..2017-05-28, val ..2017-09-14, test ..2017-12-31
+  naive_last_value             MAE=26.02  RMSE=40.69  MAPE=7.26%  R2=0.911
+  naive_same_hour_yesterday    MAE=53.32  RMSE=85.62  MAPE=14.58%  R2=0.606
+  naive_same_hour_last_week    MAE=47.05  RMSE=74.22  MAPE=12.88%  R2=0.704
+
+=== k-NN regression ===
+  best {'k': 21, 'weights': 'distance', 'metric': 'manhattan', 'val_mae': 32.29705129018315}
+  TEST MAE=27.08  RMSE=35.28  MAPE=8.11%  R2=0.933  (11.7s)
+
+=== Forward-Forward (binned regression) ===
+  FF layer 0: loss 1.1248 -> 0.4239
+  FF layer 1: loss 1.1267 -> 0.4432
+  decoding chosen on validation: soft T=1.0  val_MAE=38.95  val_bin_acc=0.221
+  FF layer 0: loss 1.1248 -> 0.4222
+  FF layer 1: loss 1.1267 -> 0.4469
+  TEST MAE=34.77  RMSE=43.41  MAPE=10.62%  R2=0.899  bin_acc=0.329  (85.8s)
+
+##### horizon = 24 h  |  17376 windows, 37 features  |  train 2016-01-07..2017-05-27, val ..2017-09-13, test ..2017-12-30
+  naive_last_value             MAE=53.32  RMSE=85.62  MAPE=14.58%  R2=0.606
+  naive_same_hour_yesterday    MAE=53.32  RMSE=85.62  MAPE=14.58%  R2=0.606
+  naive_same_hour_last_week    MAE=47.05  RMSE=74.22  MAPE=12.88%  R2=0.704
+
+=== k-NN regression ===
+  best {'k': 41, 'weights': 'distance', 'metric': 'manhattan', 'val_mae': 44.796397981778995}
+  TEST MAE=38.03  RMSE=51.35  MAPE=11.44%  R2=0.858  (11.5s)
+
+=== Forward-Forward (binned regression) ===
+  FF layer 0: loss 1.1248 -> 0.4499
+  FF layer 1: loss 1.1267 -> 0.4570
+  decoding chosen on validation: soft T=1.0  val_MAE=46.96  val_bin_acc=0.217
+  FF layer 0: loss 1.1248 -> 0.4497
+  FF layer 1: loss 1.1267 -> 0.4592
+  TEST MAE=43.73  RMSE=59.13  MAPE=13.26%  R2=0.812  bin_acc=0.306  (84.6s)
+Saved results/forecast_Hog_office_Shawnna.json

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.pt
+*.pth
+.DS_Store
+
+# large datasets: re-create with `python scripts/download_datasets.py`
+datasets/mnist/
+datasets/cifar10/
+datasets/cifar100/
+datasets/bdg2/raw/
