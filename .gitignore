@@ -1,13 +1,14 @@
-__pycache__/
-*.pyc
 .venv/
-venv/
-*.pt
 *.pth
 .DS_Store
+venv/
+__pycache__/
+*.pyc
+data/
+datasets/
+bird_data/
+*.pt
+*.npy
+res_*/
+vevn/
 
-# large datasets: re-create with `python scripts/download_datasets.py`
-datasets/mnist/
-datasets/cifar10/
-datasets/cifar100/
-datasets/bdg2/raw/
