@@ -1,0 +1,2 @@
+method,dataset,seed,test_acc,test_balanced_acc,test_macro_f1,model,epochs,batch_size,eta,update_type,sec_per_epoch,train_time_sec
+pepita,bird,1,0.5192433137638617,0.44315876365305706,0.4406433470956494,NetConv,100,50,0.01,mom,39.78197700403034,3978.197700403034
